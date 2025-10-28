@@ -1,0 +1,32 @@
+﻿services:
+  db:
+    image: mysql:8.0
+    container_name: tatou-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MYSQL_DATABASE: tatou
+      MYSQL_USER: ${MARIADB_USER}
+      MYSQL_PASSWORD: ${MARIADB_PASSWORD}
+    ports:
+      - "3307:3306"   
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d
+
+  backend:
+    build: .
+    container_name: tatou-backend
+    command: python server/src/server.py
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - ./tatou_keys:/home/wjj/tatou-team2/tatou_keys:ro
+    depends_on:
+      - db
+
+volumes:
+  db_data:
